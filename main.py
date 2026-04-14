@@ -1,11 +1,17 @@
 class text_game:
     def __init__(self):
-         self.hp = 10
-         self.money = 10000
-         self.level = 1
-         self.location = "연대앞 버스정류장"
-         self.bag = []
-         self.map = { 
+        self.hp = 10
+        self.money = 10000
+        self.level = 1
+        self.location = "연대앞 버스정류장"
+        self.bag = []
+        self.missions = []
+        self.visited = []
+        self.clear1 = False
+        self.clear2 = False
+        self.bad_place = "중앙도서관"
+        self.food_place = "공터2"
+        self.map = { 
     "연대앞 버스정류장": {"북": "공학원", "동": "정문"},
     "정문": {"북": "백양로1", "서": "연대앞 버스정류장", "동": "스타벅스"},
     "스타벅스": {"북":"공터1", "서": "정문", "동": "세브란스병원 버스정류장"},
@@ -65,7 +71,7 @@ class text_game:
             elif self.menu == 5:
                 self.show_bag()
             elif self.menu == 6:
-                self.save()
+                self.save_or_load()
             elif self.menu == 7:
                 self.difficulty() 
             else:
@@ -88,6 +94,13 @@ class text_game:
             self.location = self.map[self.location][direction]
             self.hp -= self.level
             print(f"{self.location}으로 이동했다.")
+            if self.location not in self.visited:
+                self.visited.append(self.location)
+            if self.location == self.bad_place:
+                print("[수상한 일이 일어나고 있는 것 같다...]")
+            elif self.location == self.food_place:
+                print("[음식물 문제가 있는 것 같다...]")
+            
             if self.hp <= 0:
                 print("---HP가 0이 되었다. 게임 오버.---")
                 exit()
@@ -102,17 +115,24 @@ class text_game:
 
    
     def buy_sell_mission(self):
-        if self.location in ["학생회관", "스타벅스", "ABMRC"]:
-            self.buy()
-        elif self.location in [
-        "체육관", "공학관", "공학원", "재활병원", "어린이병원", "종합관", "노천극장",
-        "중앙도서관", "백양관", "대강당", "백주년기념관", "안과병원", "암병원",
-        "새천년관", "알렌관", "제중관", "의과대학", "치과대학", "세브란스병원"]:
-            self.sell()
+        print("1. 구매/판매")
+        print("2. 임무")
+        choice = input("선택: ")
+        if choice == "1":
+            if self.location in ["학생회관", "스타벅스", "ABMRC"]:
+                self.buy()
+            elif self.location in [
+            "체육관", "공학관", "공학원", "재활병원", "어린이병원", "종합관", "노천극장",
+            "중앙도서관", "백양관", "대강당", "백주년기념관", "안과병원", "암병원",
+            "새천년관", "알렌관", "제중관", "의과대학", "치과대학", "세브란스병원"]:
+                self.sell()
+            else:
+                print("---여기서는 구매나 판매를 할 수 없다.---")        
+        elif choice == "2":
+            self.mission()
         else:
-            print("---여기서는 구매나 판매를 할 수 없다.---")        
+            print("---잘못된 입력입니다.---")
 
-    
     def buy(self):
         if self.location not in ["학생회관", "스타벅스", "ABMRC"]:
             print("---여기서는 구매할 수 없다.---")
@@ -184,8 +204,72 @@ class text_game:
             print("---가방에 없는 아이템입니다.---")
 
 
+    def mission(self):
+        if self.location == "정문":
+            if "독수리상 가기" not in self.missions:
+                print("[임무: 독수리상에서 정보를 얻자.]")
+                self.missions.append("독수리상 가기")
+            else:
+                print("---이미 받은 임무입니다.---")
+        elif self.location == "독수리상":
+            if "독수리상 가기" in self.missions:
+                print("임무 완료: 독수리상 도착!")
+
+                self.missions.remove("독수리상 가기")
+
+                self.missions.append("부조리 수사")
+                self.missions.append("식중독 수사")
+
+                print("새로운 임무 2개 추가됨")
+            else:
+                print("특별한 임무 없음")
+        elif self.location == "본관":
+            if "부조리 수사" in self.missions:
+                if self.bad_place not in self.visited:
+                    print("---아직 단서를 찾지 못했다. 먼저 현장을 조사하자.---")
+                    return
+                answer = input("부조리는 어디에서 발생했나?: ")
+
+                if answer == self.bad_place:
+                    print("부조리 수사 완료!")
+                    self.missions.remove("부조리 수사")
+                    self.clear1 = True
+                else:
+                    print("틀렸다.")
+        elif self.location == "세브란스병원":
+            if "식중독 수사" in self.missions:
+                if self.food_place not in self.visited:
+                    print("---아직 원인을 찾지 못했다. 먼저 현장을 조사하자.---")
+                    return
+                answer = input("식중독 원인은 어디인가?: ")
+
+                if answer == self.food_place:
+                    print("식중독 수사 완료!")
+                    self.missions.remove("식중독 수사")
+                    self.clear2 = True
+                else:
+                    print("틀렸다.")
+        elif self.location == "이윤재관":
+            if self.clear1 and self.clear2:
+                print("모든 임무 완료! 게임 종료!")
+                exit()
+            elif self.clear1:
+                print("부조리는 해결했지만 식중독이 남았다.")
+            elif self.clear2:
+                print("식중독은 해결했지만 부조리가 남았다.")
+            else:
+                print("아직 임무가 남아있다.")
+
+        else:
+            print("여기서는 할 수 있는 임무가 없다.")
+    
     def mission_list(self):
-        print("임무 목록")
+        print("현재 임무:")
+        if len(self.missions) == 0:
+            print("없음")
+        else:
+            for m in self.missions:
+                print("-", m)
 
     
     def show_bag(self):
@@ -211,10 +295,47 @@ class text_game:
             print("---잘못된 입력입니다. 가방을 닫습니다.---")
 
 
+    def save_or_load(self):
+        print("1. 저장")
+        print("2. 불러오기")
+        choice = input("선택: ")
+        if choice == "1":
+            self.save()
+        elif choice == "2":
+            self.load()
+        else:
+            print("---잘못된 입력입니다.---")
+    
     def save(self):
-        print("저장")
+        with open("savefile.txt", "w") as f:
+            f.write(f"{self.hp}\n")
+            f.write(f"{self.money}\n")
+            f.write(f"{self.level}\n")
+            f.write(f"{self.location}\n")
+            f.write(",".join(self.bag) + "\n")
+            f.write(",".join(self.missions) + "\n")
+            f.write(",".join(self.visited) + "\n")
+            f.write(f"{self.clear1}\n")
+            f.write(f"{self.clear2}\n")
+        print("---게임이 저장되었습니다.---")
+        f.close()
+    
+    def load(self):
+        try:
+            with open("savefile.txt", "r") as f:
+                self.hp = int(f.readline())
+                self.money = int(f.readline())
+                self.level = float(f.readline())
+                self.location = f.readline().strip()
+                self.bag = f.readline().strip().split(",")
+                self.missions = f.readline().strip().split(",")
+                self.visited = f.readline().strip().split(",")
+                self.clear1 = f.readline().strip() == "True"
+                self.clear2 = f.readline().strip() == "True"
+            print("---게임을 불러왔습니다.---")
+        except FileNotFoundError:
+            print("---저장된 게임이 없습니다.---")
 
-   
     def difficulty(self):
         print("---난이도 설정---")
         print("1. 쉬움")
