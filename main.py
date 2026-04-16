@@ -220,7 +220,12 @@ class text_game:
                 self.missions.append("부조리 수사")
                 self.missions.append("식중독 수사")
 
-                print("새로운 임무 2개 추가됨")
+                print("교내 부조리 수사")
+                print("○ 교내 어딘가에서 부조리가 일어나고있다.")
+                print("○ 이동해서 부조리를 찾아서 본관에 보고하라.")
+                print("교내 위생사건 수사")
+                print("○ 학생들이 단체로 식중독에 걸렸다.")
+                print("○ 이동해서 위생사건의 원인을 찾아서 세브란스에 보고하라")
             else:
                 print("특별한 임무 없음")
         elif self.location == "본관":
